@@ -101,6 +101,11 @@ body{color-scheme:dark}body.chiaro{color-scheme:light}#fog canvas[data-n]{backgr
 @media(max-width:899px){#sn{margin:0;padding:0}#sx #mio h2{font-size:34px;color:var(--ch)}}
 
 #msg.ann{display:flex;align-items:center;justify-content:space-between;text-align:left;width:360px;margin-left:-180px;padding:9px 9px 9px 20px}#msg button{min-height:48px;padding:0 22px;border-radius:18px;background:#14182b;color:#fff;font-weight:500}
+@media(min-width:900px) and (max-height:760px){#data{margin:8px 0 14px}#meteo{margin-bottom:14px}}
+#sx .sez{margin-top:0}#sx #schi{margin-top:auto;padding-top:14px}#sx .tt{min-height:0;margin-bottom:8px}
+#men button{display:block;width:100%;background:var(--pan);border:1px solid var(--ln);border-radius:16px;padding:11px 14px}#men span{display:block;font-size:20px;line-height:1.2;font-weight:500;word-wrap:break-word}#men small{display:block;font-size:15px;color:var(--soft)}#men span+small{margin-top:8px}#men .no{font-weight:300;color:var(--soft)}
+#chi .riga{padding:5px 11px;min-height:46px;margin-bottom:6px;border-radius:14px;font-size:18px;line-height:1.15}#chi .riga small{font-size:15px}#chi .riga>.av{flex-basis:32px;width:32px;height:32px;line-height:32px;font-size:16px;margin-right:10px}
+.gio{padding:12px 0;border-bottom:1px solid var(--ln)}.gio:last-child{border:0}.gio b{display:block;margin-bottom:6px}.gio div{display:flex;margin:0 -4px}.gio button{flex:1 1 0%;min-width:0;margin:0 4px;min-height:58px;padding:8px 14px;border-radius:14px;background:var(--pan);border:1px solid var(--ln);word-wrap:break-word;font-size:18px;line-height:1.25}.gio small{display:block;font-size:14px}.chiaro .gio button{background:#eef0f3}
 @media(min-width:900px) and (max-width:1179px){#ora{font-size:88px}}
 /* apparecchi vecchi: niente aloni, sfumature a tutto schermo e animazioni */
 .lite #app:before{display:none}.lite .n button{box-shadow:none!important}.lite .n .v i{display:none}.lite #altri,.lite #piu,.lite .g{box-shadow:none}.lite #chi .riga,.lite #dx .sez{background:var(--pan)}
@@ -115,7 +120,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 </script></head><body>
 <div id="app">
  <div id="cols">
-  <div class="c" id="sx"><div id="mio"></div><div class="m"><div id="ora"></div><p id="data"></p><div id="meteo"></div></div><div class="sez"><div class="tt"><h2>Chi è dove</h2></div><div id="chi"></div></div></div>
+  <div class="c" id="sx"><div id="mio"></div><div class="m"><div id="ora"></div><p id="data"></p><div id="meteo"></div></div><div class="sez" id="smenu"><div class="tt"><h2>Cosa si mangia</h2></div><div id="men"></div></div><div class="sez" id="schi"><div class="tt"><h2>Chi è dove</h2></div><div id="chi"></div></div></div>
   <div class="c" id="mid"><div class="tt"><h2 id="tit">Bacheca</h2><button class="pi l k" data-a="scrivi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>Scrivi</button><button class="pi l" data-a="disegna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-9 5-12 7-11s-3 10 0 11 4-7 6-6 0 5 5 4"/></svg>Disegna</button><button class="pi" id="reg" data-a="regola" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM9 14.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></svg></button></div><label id="cer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20"/></svg><input id="q" autocomplete="off" placeholder="Cerca nei biglietti" aria-label="Cerca nei biglietti"></label><div id="sn"><div id="note"></div><button id="tuttiN" class="tutti" data-a="tuttiN" hidden></button></div><button id="altri" data-a="altri" hidden></button></div>
   <div class="c" id="dx"><div class="sez"><div class="tt"><h2>In arrivo</h2><button class="pi" data-a="impegno" aria-label="Aggiungi un impegno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="imp"></div></div><div class="sez"><div class="tt"><h2>Da comprare</h2><button class="pi" data-a="spesa" aria-label="Aggiungi alla spesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="spe"></div></div></div>
  </div>
@@ -129,7 +134,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=6,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=7,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -153,7 +158,7 @@ if(DEMO&&!A.persone){var T=Date.now();A={persone:{a:{nome:'Mauro',col:0,dove:'ca
  note:{n1:{testo:'Le chiavi della cantina sono nel cassetto della cucina',da:'a',per:'b',t:T-12e5,visto:{b:1}},n2:{testo:'Stasera pizza! Prenoto io per le 20',da:'b',per:'',t:T-6e5,visto:{a:1}},n3:{da:'c',per:'',t:T-72e5,tratti:casetta(),visto:{a:1}},n4:{testo:'È passato il corriere, pacco dalla vicina',da:'c',per:'a',t:T-9e6}},
  spesa:{s1:{nome:'Latte',da:'b',t:1},s2:{nome:'Pane',da:'a',t:2},s3:{nome:'Pile AA',da:'c',t:3},s4:{nome:'Caffè',da:'a',t:4,fatto:true}},
  impegni:{i1:{cosa:'Dentista',data:giorno(piu(1)),ora:'17:15',chi:'c'},i2:{cosa:'Revisione auto',data:giorno(piu(2)),ora:'08:30',chi:'a'},i3:{cosa:'Cena dai nonni',data:giorno(piu(5)),ora:'19:30',chi:''}},
- meteo:{prova:1,t:T,g:[{m:2,x:8,i:'nebbia'},{m:1,x:9,i:'sole'},{m:3,x:7,i:'pioggia'}]}};if(!io)io='muro'}
+ meteo:{prova:1,t:T,g:[{m:2,x:8,i:'nebbia'},{m:1,x:9,i:'sole'},{m:3,x:7,i:'pioggia'}]}};A.menu={};A.menu[giorno(piu(0))]={p:{n:'Pasta e ceci',i:'ceci, pasta corta'},c:{n:'Pizza'}};A.menu[giorno(piu(1))]={p:{n:'Riso al forno',i:'riso, mozzarella, pomodoro'},c:{n:'Minestrone'}};A.piatti={x1:{nome:'Riso al forno',i:'riso, mozzarella, pomodoro',t:2},x2:{nome:'Pasta e ceci',i:'ceci, pasta corta',t:1}};if(!io)io='muro'}
 function casetta(){return [{c:1,p:[250,360,500,150,750,360]},{c:0,p:[310,340,310,640,690,640,690,340]},{c:2,p:[440,640,440,480,560,480,560,640]},{c:4,p:[850,120,880,90,920,95,935,135,905,165,865,155,850,120]},{c:3,p:[80,650,160,600,240,655]},{c:3,p:[760,650,840,600,930,655]}]}
 function metti(p,v){var a=p.split('/').filter(function(x){return x}),o=A,i;if(!a.length){A=v||{};return}for(i=0;i<a.length-1;i++){if(!o[a[i]]||typeof o[a[i]]!=='object'){if(v===null)return;o[a[i]]={}}o=o[a[i]]}if(v===null)delete o[a[a.length-1]];else o[a[a.length-1]]=v}
 function ricorda(){salva(DEMO?'demo':'casa',A)}
@@ -178,7 +183,7 @@ function per(k){return (A.persone||{})[k]||null}
 function nome(k){var p=per(k);return p?p.nome:''}
 function av(k){var p=per(k);return p?'<span class="av" style="background:'+CO[p.col%6]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span>':''}
 var DOVE={casa:'A casa',lavoro:'Al lavoro',scuola:'A scuola',giro:'In giro',strada:'Sto tornando'};
-function dove(p){return (DOVE[p.dove]||'Non si sa')+(p.torno&&p.dove!=='casa'?', torna alle '+p.torno:'')}
+function dove(p){return p.torno&&p.dove==='strada'?'Torna alle '+p.torno:(DOVE[p.dove]||'Non si sa')+(p.torno&&p.dove!=='casa'?', torna '+p.torno:'')}
 var aperti=false,prima={};function se(s,h){if(prima[s]!==h){prima[s]=h;$(s).innerHTML=h;return true}return false}
 function nuova(n){return io&&io!=='muro'&&n.da!==io&&(!n.per||n.per===io)&&!(n.visto||{})[io]}
 function quando(t){var d=new Date(t),g=giorno(d);return (g===giorno(piu(0))?'':g===giorno(piu(-1))?'ieri ':d.getDate()+' '+ME[d.getMonth()]+' ')+hm(d)}
@@ -188,6 +193,9 @@ function note(){return lista(A.note).filter(function(n){return !cerca||((n.testo
 function visti(n){return Object.keys(n.visto||{}).map(nome).filter(function(x){return x}).join(', ')}
 function rigaS(s){return '<button class="riga'+(s.fatto?' fatto':'')+'" data-a="preso" data-x="'+esc(s.id)+'"><i class="box">'+(s.fatto?svg(IC.ok):'')+'</i><span>'+esc(s.nome)+'</span></button>'}
 function spesa(){return lista(A.spesa).sort(function(a,b){return (a.fatto?1:0)-(b.fatto?1:0)||a.t-b.t})}
+function pasto(g,k){return ((A.menu||{})[g]||{})[k]||null}
+function settimana(){var h='',i,g;for(i=0;i<7;i++){g=giorno(piu(i));h+='<div class="gio"><b>'+esc(bella(g))+'</b><div>'+['p','c'].map(function(k){var x=pasto(g,k);return '<button data-a="pasto" data-g="'+g+'" data-k="'+k+'"><small>'+(k==='p'?'Pranzo':'Cena')+'</small>'+(x?esc(x.n):'Da decidere')+'</button>'}).join('')+'</div></div>'}return h}
+function piatti(){return lista(A.piatti).sort(function(a,b){return b.t-a.t})}
 function impegni(){var o=giorno(piu(0));return lista(A.impegni).filter(function(i){return i.data>=o}).sort(function(a,b){return (a.data+a.ora)<(b.data+b.ora)?-1:1})}
 function rigaI(i){return '<button class="riga" data-a="vediI" data-x="'+esc(i.id)+'">'+(av(i.chi)||'<span class="av" style="background:linear-gradient(135deg,#f2f4f9,#b9c3d6)">T</span>')+'<span>'+esc(i.cosa)+'<small>'+esc(bella(i.data)+(i.ora?' alle '+i.ora:''))+'</small></span></button>'}
 /* sugli apparecchi vecchi il cambio colore ricarica la pagina, invece di ridipingerla tutta da aperta */
@@ -198,6 +206,9 @@ function disegnaTutto(){
  var pe=lista(A.persone),mio=per(io);
  se('#chi',pe.map(function(p){return '<button class="riga" data-a="dove" data-x="'+esc(p.id)+'">'+av(p.id)+'<span>'+esc(p.nome)+'<small>'+esc(dove(p))+'</small></span></button>'}).join('')||'<p class="vuoto">Aggiungi la famiglia dalle impostazioni.</p>');
  se('#mio',mio?'<h2>Ciao '+esc(mio.nome)+'</h2><p style="margin-top:8px">Dove sei?</p><div class="ch">'+Object.keys(DOVE).map(function(k){return '<button class="b '+(mio.dove===k?'on':'')+'" data-a="sono" data-x="'+k+'">'+DOVE[k]+'</button>'}).join('')+'</div>':'');
+ var hh=new Date().getHours(),pa=hh<15?[[0,'p','Pranzo'],[0,'c','Cena']]:[[0,'c','Stasera'],[1,'p','Domani a pranzo']],pz=pa.map(function(x){return pasto(giorno(piu(x[0])),x[1])});
+ se('#men','<button data-a="menuS">'+(pz[0]||pz[1]?pa.map(function(x,i){return '<small>'+x[2]+'</small><span class="'+(pz[i]?'':'no')+'">'+(pz[i]?esc(pz[i].n):'Da decidere')+'</span>'}).join(''):'<span class="no">Tocca per decidere</span>')+'</button>');
+ if($('#sett'))$('#sett').innerHTML=settimana();
  var ns=note(),nn=ns.filter(nuova).length;$('#tit').textContent=nn?(nn===1?'Un biglietto nuovo':nn+' biglietti nuovi'):'Bacheca';
  var max=innerWidth<900&&!aperti&&!cerca?Math.max(6,nn):ns.length,tn=$('#tuttiN');tn.hidden=innerWidth>=900||!!cerca||ns.length<=Math.max(6,nn);tn.textContent=aperti?'Mostra meno':'Vedi tutti i biglietti ('+ns.length+')';
  if(se('#note',ns.slice(0,max).map(function(n,ix){var p=per(n.da),v=visti(n),c=p?p.col%6:0,L=letto(n),h=L?(!ix||!letto(ns[ix-1])?'Già letti':''):(!ix?'Da leggere':'');return (h?'<p class="sz">'+h+'</p>':'')+'<div class="n"><button class="'+(L?'v':'')+'" data-a="leggi" data-x="'+esc(n.id)+'" style="'+(L?'border-color:rgba('+CB[c]+',.55)':'background:'+CO[c]+';box-shadow:0 12px 30px -8px rgba('+CB[c]+',.6)')+'">'+(L?'<i style="background:radial-gradient(circle at 100% 100%,rgba('+CB[c]+',.5),transparent 70%)"></i>':'')+(nuova(n)?'<b class="nuovo">Nuovo</b>':'')+'<span class="per">'+(n.per?'Per '+esc(nome(n.per)):'Per tutti')+'</span>'+(n.tratti?'<canvas width="400" height="300" data-n="'+esc(n.id)+'"></canvas>':'')+(n.testo?'<span class="tx">'+esc(n.testo)+'</span>':'')+'<span class="pie"><small>'+(p?esc(p.nome)+', ':'')+quando(n.t)+'</small>'+(v?'<small>Letto da '+esc(v)+'</small>':'')+'</span></button></div>'}).join('')||'<p class="vuoto" style="padding:8px">'+(cerca?'Nessun biglietto trovato.':'La bacheca è vuota. Tocca Scrivi o Disegna per cominciare.')+'</p>'))tele($('#note'));
@@ -231,10 +242,16 @@ function nuovoFoglio(){sc={per:'',da:per(io)?io:(lista(A.persone)[0]||{}).id||''
 var AZ={
 chiudi:chiudi,
 altri:avanti,
+menuS:function(){apri('Cosa si mangia','<div id="sett">'+settimana()+'</div>')},
+pasto:function(b){var g=b.getAttribute('data-g'),k=b.getAttribute('data-k'),x=pasto(g,k)||{},l=piatti().slice(0,10);
+ apri((k==='p'?'Pranzo':'Cena')+', '+bella(g).toLowerCase(),'<form data-f="pasto" data-g="'+g+'" data-k="'+k+'"><label>Piatto<input class="in" id="pp" autocomplete="off" required maxlength="60" placeholder="Pasta al forno" value="'+esc(x.n||'')+'"></label>'+(l.length?'<p>Già fatti</p><div class="ch">'+l.map(function(p){return '<button type="button" class="b" data-a="piatto" data-x="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div>':'')+'<label>Cosa serve, separato da virgole<textarea class="in" id="pi" style="height:90px" maxlength="400" placeholder="pasta, ragù, besciamella">'+esc(x.i||'')+'</textarea></label><div class="ch"><button class="b p">Salva</button><button type="button" class="b" data-a="pastoSpesa">Salva e metti nella spesa</button>'+(x.n?'<button type="button" class="b r" data-a="pastoVia">Togli</button>':'')+'</div></form>')},
+piatto:function(b){var p=A.piatti[b.getAttribute('data-x')];if(!p)return;$('#pp').value=p.nome;$('#pi').value=p.i||''},
+pastoSpesa:function(){var i=$('#pi').value;if(!FO.pasto($('#fog form')))return;var gia=spesa().filter(function(s){return !s.fatto}).map(function(s){return s.nome.toLowerCase()}),n=0;i.split(/[,;\n]/).forEach(function(x,q){x=x.trim();if(!x||gia.indexOf(x.toLowerCase())>-1)return;gia.push(x.toLowerCase());n++;scrivi('spesa/'+id(),{nome:x.slice(0,60),da:per(io)?io:'',t:Date.now()+q})});avviso(n?(n===1?'Una cosa aggiunta alla spesa':n+' cose aggiunte alla spesa'):'Era già tutto nella spesa')},
+pastoVia:function(){var f=$('#fog form');togli(['menu/'+f.getAttribute('data-g')+'/'+f.getAttribute('data-k')],'Pasto tolto');AZ.menuS()},
 tuttiN:function(){aperti=!aperti;disegnaTutto();if(!aperti)$('#mid').scrollIntoView()},
 giro:function(){giro=!giro;salva('giro',giro);AZ.regola()},
 tuttiI:function(){apri('In arrivo',impegni().map(rigaI).join(''))},
-menu:function(){var P={scrivi:['Scrivi un biglietto','M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4'],disegna:['Disegna','M3 17c3-9 5-12 7-11s-3 10 0 11 4-7 6-6 0 5 5 4'],spesa:['Aggiungi alla spesa','M2 4h3l3 11h10l3-8H6M9 19v.1M17 19v.1'],impegno:['Segna un impegno','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4']};apri('Aggiungi','<div class="menu">'+Object.keys(P).map(function(k){return '<button data-a="'+k+'">'+svg(P[k][1])+P[k][0]+'</button>'}).join('')+'</div>')},
+menu:function(){var P={scrivi:['Scrivi un biglietto','M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4'],disegna:['Disegna','M3 17c3-9 5-12 7-11s-3 10 0 11 4-7 6-6 0 5 5 4'],spesa:['Aggiungi alla spesa','M2 4h3l3 11h10l3-8H6M9 19v.1M17 19v.1'],menuS:['Cosa si mangia','M7 3v7a2.500 2.500 0 0 1-5 0V3M4.500 3v18M20 3c-3 1-4 4-4 8h4zM20 3v18'],impegno:['Segna un impegno','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4']};apri('Aggiungi','<div class="menu">'+Object.keys(P).map(function(k){return '<button data-a="'+k+'">'+svg(P[k][1])+P[k][0]+'</button>'}).join('')+'</div>')},
 sc:function(b){var k=b.parentNode.getAttribute('data-s'),l=b.parentNode.children,i;sc[k]=b.getAttribute('data-x');for(i=0;i<l.length;i++)l[i].className='b'+(l[i]===b?' on':'')},
 scrivi:function(){nuovoFoglio();apri('Scrivi un biglietto','<form data-f="nota"><textarea class="in" id="nt" required maxlength="400" placeholder="Torno tardi, la cena è in frigo" aria-label="Testo del biglietto"></textarea><p>Per chi è?</p>'+scelta('per','Tutti')+firma()+'<button class="b p">Attacca</button></form>');$('#nt').focus()},
 disegna:function(){nuovoFoglio();tratti=[];apri('Disegna o scrivi a mano','<canvas id="tela" width="1000" height="750"></canvas><div class="ch">'+PEN.map(function(c,i){return '<button type="button" class="col'+(i===pen?' on':'')+'" style="background:'+c+'" data-a="penna" data-x="'+i+'" aria-label="Colore '+(i+1)+'"></button>'}).join('')+'<button type="button" class="b" data-a="annulla">Annulla tratto</button></div><p>Per chi è?</p>'+scelta('per','Tutti')+firma()+'<button class="b p" data-a="attaccaD">Attacca</button>');tela()},
@@ -261,6 +278,9 @@ tema:function(b){scrivi('tema',b.getAttribute('data-x')||null);AZ.regola()},
 esci:function(){try{['chiave','casa','coda','io'].forEach(function(k){localStorage.removeItem('bac_'+k)})}catch(e){}location.reload()}
 };
 var FO={
+pasto:function(f){var n=$('#pp').value.trim(),i=$('#pi').value.trim(),g=f.getAttribute('data-g'),v=null,k;if(!n){avviso('Scrivi il piatto');return false}scrivi('menu/'+g+'/'+f.getAttribute('data-k'),{n:n.slice(0,60),i:i.slice(0,400)});
+ piatti().forEach(function(p){if(p.nome.toLowerCase()===n.toLowerCase())v=p});scrivi('piatti/'+(v?v.id:id()),{nome:v?v.nome:n.slice(0,60),i:i||(v?v.i:'')||'',t:Date.now()});
+ for(k in A.menu)if(k<giorno(piu(-14)))scrivi('menu/'+k,null);AZ.menuS();return true},
 entra:function(f){var b=f.querySelector('button');b.disabled=true;b.textContent='Un attimo';xhr('POST','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{email:$('#e1').value.trim(),password:$('#e2').value,returnSecureToken:true},function(j){token=j.idToken;salva('chiave',j.refreshToken);fisso=false;chiudi();ascolta()},function(s){b.disabled=false;b.textContent='Entra';avviso(s?'Email o password sbagliate':'Non riesco a collegarmi a Firebase')})},
 nota:function(){var t=$('#nt').value.trim();if(!t)return;scrivi('note/'+id(),{testo:t.slice(0,400),da:sc.da,per:sc.per,t:Date.now()});chiudi();avviso('Attaccato in bacheca')},
 spesa:function(){var i=$('#sp');i.value.split(/[,;\n]/).forEach(function(x,n){x=x.trim();if(x)scrivi('spesa/'+id(),{nome:x.slice(0,60),da:per(io)?io:'',t:Date.now()+n})});i.value='';i.focus()},
@@ -272,7 +292,7 @@ citta:function(){var n=$('#ci').value.trim();xhr('GET','https://geocoding-api.op
 function presentati(){if(io&&io!=='muro'&&!per(io)){io=null;salva('io',null)}if(io)return disegnaTutto();apri('Chi usa questo apparecchio?','<div class="ch"><button class="b" data-a="chisono" data-x="muro">È il tablet a muro</button>'+lista(A.persone).map(function(p){return '<button class="b" data-a="chisono" data-x="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div><form data-f="persona"><label>Manca qualcuno?<input class="in" id="pn" required autocomplete="off" placeholder="Nome"></label><button class="b p">Aggiungi</button></form>',true)}
 var am,tolti=[];function avviso(t,ann){var m=$('#msg'),b;m.textContent=t;if(ann){b=document.createElement('button');b.setAttribute('data-a','ripristina');b.textContent='Annulla';m.appendChild(b)}else tolti=[];m.className=ann?'ann':'';m.hidden=false;clearTimeout(am);am=setTimeout(function(){m.hidden=true;tolti=[]},ann?9000:2800)}
 /* toglie una o più voci tenendone una copia per qualche secondo */
-function togli(l,t){var c=[];l.forEach(function(p){var a=p.split('/'),v=(A[a[0]]||{})[a[1]];if(v!==undefined){c.push([p,JSON.parse(JSON.stringify(v))]);scrivi(p,null)}});if(!c.length)return;avviso(t,true);tolti=c}
+function togli(l,t){var c=[];l.forEach(function(p){var v=p.split('/').reduce(function(o,k){return o?o[k]:undefined},A);if(v!==undefined){c.push([p,JSON.parse(JSON.stringify(v))]);scrivi(p,null)}});if(!c.length)return;avviso(t,true);tolti=c}
 
 /* ---------- dito sul foglio ---------- */
 var pen=0;
