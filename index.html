@@ -109,6 +109,10 @@ body{color-scheme:dark}body.chiaro{color-scheme:light}#fog canvas[data-n]{backgr
 #chi .riga{padding:5px 11px;min-height:46px;margin-bottom:6px;border-radius:14px;font-size:18px;line-height:1.15}#chi .riga small{font-size:15px}#chi .riga>.av{flex-basis:32px;width:32px;height:32px;line-height:32px;font-size:16px;margin-right:10px}
 .gio{padding:12px 0;border-bottom:1px solid var(--ln)}.gio:last-child{border:0}.gio b{display:block;margin-bottom:6px}.gio div{display:flex;margin:0 -4px}.gio button{flex:1 1 0%;min-width:0;margin:0 4px;min-height:58px;padding:8px 14px;border-radius:14px;background:var(--pan);border:1px solid var(--ln);word-wrap:break-word;font-size:18px;line-height:1.25}.gio small{display:block;font-size:14px}.chiaro .gio button{background:#eef0f3}
 @media(min-width:900px) and (max-width:1179px){#ora{font-size:88px}}
+/* icone sole nei pulsanti: centrate a misura, Safari 9 non centra con flex dentro un button */
+.pi{position:relative}.pi svg,.pi.l svg{display:block}.pi:not(.l){width:46px}.pi:not(.l) svg{position:absolute;left:50%;top:50%;margin:-11px 0 0 -11px}
+#piu svg{position:absolute;left:50%;top:50%;margin:-15px 0 0 -15px}#x svg{position:absolute;left:50%;top:50%;margin:-11px 0 0 -11px}
+.lite #dx .sez:before{background:var(--pan)}
 /* apparecchi vecchi: niente aloni, sfumature a tutto schermo e animazioni */
 .lite #app:before{display:none}.lite .n button{box-shadow:none!important}.lite .n .v i{display:none}.lite #altri,.lite #piu,.lite .g{box-shadow:none}.lite #chi .riga,.lite #dx .sez{background:var(--pan)}
 [hidden]{display:none!important}
@@ -136,7 +140,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=9,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=10,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
