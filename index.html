@@ -136,7 +136,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=8,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=9,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -200,7 +200,7 @@ function settimana(){var h='',i,g;for(i=0;i<7;i++){g=giorno(piu(i));h+='<div cla
 /* ---------- ultim'ora: i titoli arrivano nel database privato, qui se ne mostra uno alla volta ---------- */
 var nwi=0;function titoli(){var n=A.notizie,l;if(!leggi('news',true)||!n||!n.l||Date.now()-n.t>432e5)return [];l=lista(n.l);return l.filter(function(x){return x.t}).sort(function(a,b){return b.o-a.o}).slice(0,12)}
 function news(){var l=titoli(),b=$('#snews'),e=$('#nw'),x,r=3;b.hidden=!l.length;if(!l.length)return;if(innerWidth>=900){r=Math.floor((b.clientHeight-12-36)/20);if(r<2){b.hidden=true;return}r=Math.min(5,r)}
- x=l[nwi%l.length];if(se('#nw','<small>Ultim\'ora '+esc(A.notizie.f||'ANSA')+', '+hm(new Date(x.o))+'</small><span>'+esc(x.t)+'</span>')||news.r!==r){news.r=r;x=e.lastChild.style;x.webkitLineClamp=r;x.maxHeight=r*20+'px'}}
+ if(news.o!==l[0].o){news.o=l[0].o;nwi=0}x=l[nwi%l.length];if(se('#nw','<small>Ultim\'ora '+esc(A.notizie.f||'ANSA')+', '+hm(new Date(x.o))+'</small><span>'+esc(x.t)+'</span>')||news.r!==r){news.r=r;x=e.lastChild.style;x.webkitLineClamp=r;x.maxHeight=r*20+'px'}}
 setInterval(function(){nwi++;news()},12000);
 function piatti(){return lista(A.piatti).sort(function(a,b){return b.t-a.t})}
 function impegni(){var o=giorno(piu(0));return lista(A.impegni).filter(function(i){return i.data>=o}).sort(function(a,b){return (a.data+a.ora)<(b.data+b.ora)?-1:1})}
