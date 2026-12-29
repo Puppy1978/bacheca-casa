@@ -112,7 +112,7 @@ body{color-scheme:dark}body.chiaro{color-scheme:light}#fog canvas[data-n]{backgr
 <div id="velo" hidden><div id="fog" role="dialog" aria-modal="true"></div></div>
 <button id="buio" hidden aria-label="Riaccendi la bacheca"><b></b></button>
 <div id="msg" hidden role="status"></div>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
@@ -151,7 +151,7 @@ var inv=false;
 function manda(){if(inv||!coda.length||!token)return;inv=true;var c=coda[0];xhr(c[1]===null?'DELETE':'PUT',URLDB+'/casa/'+c[0]+'.json?print=silent&auth='+token,c[1],fine,function(s){inv=false;if(s===401){rinnova();return}if(s>=400&&s<500){coda.shift();salva('coda',coda);avviso('Una modifica non è stata accettata');return manda()}stato(false);setTimeout(manda,8000)});
  function fine(){inv=false;coda.shift();salva('coda',coda);manda()}}
 function stato(b){collegata=b;$('#stato').hidden=b&&!DEMO;$('#stato').textContent=DEMO?'Dimostrazione, dati inventati':'Non collegata, riprovo'}
-function arriva(p,v,parte){if(parte){for(var k in v)metti(p+'/'+k,v[k])}else metti(p,v);coda.forEach(function(c){metti(c[0],c[1])});vivo=Date.now();stato(true);ricorda();disegnaTutto()}
+function arriva(p,v,parte){if(parte){for(var k in v)metti(p+'/'+k,v[k])}else metti(p,v);coda.forEach(function(c){metti(c[0],c[1])});vivo=Date.now();stato(true);ricorda();disegnaTutto();if(!arriva.gia){arriva.gia=1;presentati()}}
 function ascolta(){if(es)es.close();if(!window.EventSource)return;es=new EventSource(URLDB+'/casa.json?auth='+token);
  es.addEventListener('put',function(e){var d=JSON.parse(e.data);arriva(d.path,d.data)});es.addEventListener('patch',function(e){var d=JSON.parse(e.data);arriva(d.path,d.data,true)});
  es.addEventListener('keep-alive',function(){vivo=Date.now();stato(true)});es.addEventListener('auth_revoked',rinnova);es.onerror=function(){if(Date.now()-vivo>45000)stato(false)}}
@@ -245,7 +245,7 @@ tema:function(b){scrivi('tema',b.getAttribute('data-x')||null);AZ.regola()},
 esci:function(){try{['chiave','casa','coda','io'].forEach(function(k){localStorage.removeItem('bac_'+k)})}catch(e){}location.reload()}
 };
 var FO={
-entra:function(f){var b=f.querySelector('button');b.disabled=true;b.textContent='Un attimo';xhr('POST','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{email:$('#e1').value.trim(),password:$('#e2').value,returnSecureToken:true},function(j){token=j.idToken;salva('chiave',j.refreshToken);fisso=false;chiudi();ascolta();setTimeout(presentati,2500)},function(s){b.disabled=false;b.textContent='Entra';avviso(s?'Email o password sbagliate':'Non riesco a collegarmi a Firebase')})},
+entra:function(f){var b=f.querySelector('button');b.disabled=true;b.textContent='Un attimo';xhr('POST','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{email:$('#e1').value.trim(),password:$('#e2').value,returnSecureToken:true},function(j){token=j.idToken;salva('chiave',j.refreshToken);fisso=false;chiudi();ascolta()},function(s){b.disabled=false;b.textContent='Entra';avviso(s?'Email o password sbagliate':'Non riesco a collegarmi a Firebase')})},
 nota:function(){var t=$('#nt').value.trim();if(!t)return;scrivi('note/'+id(),{testo:t.slice(0,400),da:sc.da,per:sc.per,t:Date.now()});chiudi();avviso('Attaccato in bacheca')},
 spesa:function(){var i=$('#sp');i.value.split(/[,;\n]/).forEach(function(x,n){x=x.trim();if(x)scrivi('spesa/'+id(),{nome:x.slice(0,60),da:per(io)?io:'',t:Date.now()+n})});i.value='';i.focus()},
 impegno:function(){scrivi('impegni/'+id(),{cosa:$('#ic').value.trim().slice(0,80),data:$('#ig').value,ora:$('#io').value,chi:sc.chi});chiudi();avviso('Segnato')},
@@ -253,7 +253,7 @@ torno:function(f){var k=f.getAttribute('data-p');scrivi('persone/'+k+'/torno',$(
 persona:function(){var n=$('#pn').value.trim();if(!n)return;scrivi('persone/'+id(),{nome:n.slice(0,20),col:lista(A.persone).length%6,dove:'casa',t:Date.now()});if(io)AZ.regola();else presentati()},
 citta:function(){var n=$('#ci').value.trim();xhr('GET','https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name='+encodeURIComponent(n),null,function(j){var r=j&&j.results&&j.results[0];if(!r)return avviso('Città non trovata');scrivi('luogo',{nome:r.name,lat:r.latitude,lon:r.longitude});scrivi('meteo',null);meteo();chiudi()},function(){avviso('Da questo apparecchio non riesco. Prova dal telefono.')})}
 };
-function presentati(){if(io)return disegnaTutto();apri('Chi usa questo apparecchio?','<div class="ch"><button class="b" data-a="chisono" data-x="muro">È il tablet a muro</button>'+lista(A.persone).map(function(p){return '<button class="b" data-a="chisono" data-x="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div><form data-f="persona"><label>Manca qualcuno?<input class="in" id="pn" required autocomplete="off" placeholder="Nome"></label><button class="b p">Aggiungi</button></form>',true)}
+function presentati(){if(io&&io!=='muro'&&!per(io)){io=null;salva('io',null)}if(io)return disegnaTutto();apri('Chi usa questo apparecchio?','<div class="ch"><button class="b" data-a="chisono" data-x="muro">È il tablet a muro</button>'+lista(A.persone).map(function(p){return '<button class="b" data-a="chisono" data-x="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div><form data-f="persona"><label>Manca qualcuno?<input class="in" id="pn" required autocomplete="off" placeholder="Nome"></label><button class="b p">Aggiungi</button></form>',true)}
 var am;function avviso(t){var m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(am);am=setTimeout(function(){m.hidden=true},2800)}
 
 /* ---------- dito sul foglio ---------- */
