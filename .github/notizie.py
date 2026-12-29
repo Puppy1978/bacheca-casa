@@ -48,11 +48,11 @@ if __name__ == '__main__':
     n2 = json.loads(chiama(DB + '/casa/notizie2.json?auth=' + urllib.parse.quote(tk)))
     print('Sole nel database:', n2 and (formatdate(n2['t'] / 1000), 'titolo piu\' recente', formatdate(max(x['o'] for x in n2['l']) / 1000)))
     print('ANSA titolo piu\' recente:', formatdate(l[0]['o'] / 1000))
-    for f in ('italia', 'homepage', 'primapagina', 'mondo'):
+    for f in ('https://www.lastampa.it/rss/copertina.xml', 'https://www.ansa.it/sito/ansait_rss.xml', 'https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml', 'https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml'):
         try:
-            r = urllib.request.Request('https://www.ilsole24ore.com/rss/%s.xml' % f, headers={'User-Agent': 'BachecaDiCasa/1.0 (lettore RSS personale)', 'Origin': 'https://puppy1978.github.io'})
+            r = urllib.request.Request(f, headers={'User-Agent': 'BachecaDiCasa/1.0 (lettore RSS personale)', 'Origin': 'https://puppy1978.github.io'})
             with urllib.request.urlopen(r, timeout=20) as x:
-                d = sorted((parsedate_to_datetime(i.findtext('pubDate')) for i in ET.fromstring(x.read()).iter('item') if i.findtext('pubDate')), reverse=True)
-                print(f, x.status, 'CORS', x.headers.get('Access-Control-Allow-Origin'), 'cache', x.headers.get('Cache-Control'), len(d), [str(a) for a in d[:4]])
+                d = sorted((parsedate_to_datetime(i.findtext('pubDate')).timestamp() for i in ET.fromstring(x.read()).iter('item') if i.findtext('pubDate')), reverse=True)
+                print('FONTE', f, x.status, 'CORS', x.headers.get('Access-Control-Allow-Origin'), len(d), [formatdate(a)[5:25] for a in d[:5]])
         except Exception as e:
-            print(f, 'errore', type(e).__name__, getattr(e, 'code', ''))
+            print('FONTE', f, 'errore', type(e).__name__, getattr(e, 'code', ''))
