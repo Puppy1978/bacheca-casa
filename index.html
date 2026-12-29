@@ -100,6 +100,8 @@ body{color-scheme:dark}body.chiaro{color-scheme:light}#fog canvas[data-n]{backgr
 @media(min-width:900px){.n button{min-height:180px}.n .tx{font-size:26px}}
 @media(max-width:899px){#sn{margin:0;padding:0}#sx #mio h2{font-size:34px;color:var(--ch)}}
 
+#msg.ann{display:flex;align-items:center;justify-content:space-between;text-align:left;width:360px;margin-left:-180px;padding:9px 9px 9px 20px}#msg button{min-height:48px;padding:0 22px;border-radius:18px;background:#14182b;color:#fff;font-weight:500}
+@media(min-width:900px) and (max-width:1179px){#ora{font-size:88px}}
 /* apparecchi vecchi: niente aloni, sfumature a tutto schermo e animazioni */
 .lite #app:before{display:none}.lite .n button{box-shadow:none!important}.lite .n .v i{display:none}.lite #altri,.lite #piu,.lite .g{box-shadow:none}.lite #chi .riga,.lite #dx .sez{background:var(--pan)}
 [hidden]{display:none!important}
@@ -127,7 +129,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=5,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=6,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -243,10 +245,11 @@ leggi:function(b){var k=b.getAttribute('data-x'),n=(A.note||{})[k];if(!n)return;
  apri(n.per?'Per '+nome(n.per):'Per tutti',(n.tratti?'<canvas width="1000" height="750" style="width:100%" data-n="'+esc(k)+'"></canvas>':'')+(n.testo?'<p class="gran">'+esc(n.testo)+'</p>':'')+'<p>'+esc(nome(n.da))+', '+quando(n.t)+(v?'. Letto da '+esc(v):'')+'</p>'+(io==='muro'?'<p style="margin-top:14px">Chi l\'ha letto?</p><div class="ch">'+lista(A.persone).filter(function(p){return p.id!==n.da}).map(function(p){var y=(n.visto||{})[p.id];return '<button class="b '+(y?'on':'')+'" data-a="visto" data-x="'+esc(k)+'" data-p="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div>':'')+'<div class="ch" style="margin-top:14px"><button class="b p" data-a="rispondi" data-x="'+esc(n.da)+'">Rispondi</button><button class="b r" data-a="stacca" data-c="note" data-x="'+esc(k)+'">Stacca</button></div>');tele($('#fog'))},
 rispondi:function(b){var d=b.getAttribute('data-x');AZ.scrivi();sc.per=d===io?'':d;var l=$('[data-s=per]').children,i;for(i=0;i<l.length;i++)l[i].className='b'+(l[i].getAttribute('data-x')===sc.per?' on':'')},
 visto:function(b){var k=b.getAttribute('data-x'),p=b.getAttribute('data-p'),y=((A.note[k]||{}).visto||{})[p];scrivi('note/'+k+'/visto/'+p,y?null:1);b.className='b'+(y?'':' on')},
-stacca:function(b){if(b.getAttribute('data-ok')){scrivi(b.getAttribute('data-c')+'/'+b.getAttribute('data-x'),null);chiudi();return}b.setAttribute('data-ok',1);b.textContent='Tocca ancora per togliere'},
+stacca:function(b){if(b.getAttribute('data-ok')){var c=b.getAttribute('data-c');togli([c+'/'+b.getAttribute('data-x')],c==='note'?'Biglietto staccato':c==='impegni'?'Impegno tolto':'Persona tolta');chiudi();return}b.setAttribute('data-ok',1);b.textContent='Tocca ancora per togliere'},
 preso:function(b){var k=b.getAttribute('data-x'),s=(A.spesa||{})[k];if(s)scrivi('spesa/'+k+'/fatto',s.fatto?null:true)},
 spesa:function(){apri('Da comprare','<form data-f="spesa"><input class="in" id="sp" autocomplete="off" placeholder="Uova, farina, sapone" aria-label="Cosa manca"><button class="b p">Aggiungi</button><button type="button" class="b" data-a="pulisci">Togli le cose prese</button></form><div id="ls" style="margin-top:12px"></div>');disegnaTutto();$('#sp').focus()},
-pulisci:function(){spesa().forEach(function(s){if(s.fatto)scrivi('spesa/'+s.id,null)})},
+pulisci:function(){togli(spesa().filter(function(s){return s.fatto}).map(function(s){return 'spesa/'+s.id}),'Tolte le cose prese')},
+ripristina:function(){var l=tolti;tolti=[];l.forEach(function(x){scrivi(x[0],x[1])});avviso('Rimesso a posto')},
 impegno:function(){sc={chi:''};apri('Nuovo impegno','<form data-f="impegno"><label>Cosa<input class="in" id="ic" required autocomplete="off" placeholder="Riunione a scuola"></label><div class="due"><label>Giorno<input class="in" id="ig" type="date" required value="'+giorno(piu(0))+'"></label><label>Ora<input class="in" id="io" type="time"></label></div><p>Per chi è?</p>'+scelta('chi','Tutti')+'<button class="b p">Segna</button></form>')},
 vediI:function(b){var k=b.getAttribute('data-x'),i=A.impegni[k];apri(i.cosa,'<p class="gran">'+esc(bella(i.data)+(i.ora?' alle '+i.ora:''))+'</p><p>'+(i.chi?'Per '+esc(nome(i.chi)):'Per tutti')+'</p><div class="ch" style="margin-top:14px"><button class="b r" data-a="stacca" data-c="impegni" data-x="'+esc(k)+'">Togli</button></div>')},
 dove:function(b){var k=b.getAttribute('data-x'),p=per(k);apri('Dov\'è '+p.nome+'?','<div class="ch">'+Object.keys(DOVE).map(function(d){return '<button class="b '+(p.dove===d?'on':'')+'" data-a="sono" data-p="'+esc(k)+'" data-x="'+d+'">'+DOVE[d]+'</button>'}).join('')+'</div><form data-f="torno" data-p="'+esc(k)+'"><label>Torna alle<input class="in" id="to" type="time" value="'+esc(p.torno||'')+'"></label><button class="b p">Salva l\'ora</button></form><p style="margin-top:14px"><small>Aggiornato '+quando(p.t||Date.now())+'</small></p>')},
@@ -267,7 +270,9 @@ persona:function(){var n=$('#pn').value.trim();if(!n)return;scrivi('persone/'+id
 citta:function(){var n=$('#ci').value.trim();xhr('GET','https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name='+encodeURIComponent(n),null,function(j){var r=j&&j.results&&j.results[0];if(!r)return avviso('Città non trovata');scrivi('luogo',{nome:r.name,lat:r.latitude,lon:r.longitude});scrivi('meteo',null);meteo();chiudi()},function(){avviso('Da questo apparecchio non riesco. Prova dal telefono.')})}
 };
 function presentati(){if(io&&io!=='muro'&&!per(io)){io=null;salva('io',null)}if(io)return disegnaTutto();apri('Chi usa questo apparecchio?','<div class="ch"><button class="b" data-a="chisono" data-x="muro">È il tablet a muro</button>'+lista(A.persone).map(function(p){return '<button class="b" data-a="chisono" data-x="'+esc(p.id)+'">'+esc(p.nome)+'</button>'}).join('')+'</div><form data-f="persona"><label>Manca qualcuno?<input class="in" id="pn" required autocomplete="off" placeholder="Nome"></label><button class="b p">Aggiungi</button></form>',true)}
-var am;function avviso(t){var m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(am);am=setTimeout(function(){m.hidden=true},2800)}
+var am,tolti=[];function avviso(t,ann){var m=$('#msg'),b;m.textContent=t;if(ann){b=document.createElement('button');b.setAttribute('data-a','ripristina');b.textContent='Annulla';m.appendChild(b)}else tolti=[];m.className=ann?'ann':'';m.hidden=false;clearTimeout(am);am=setTimeout(function(){m.hidden=true;tolti=[]},ann?9000:2800)}
+/* toglie una o più voci tenendone una copia per qualche secondo */
+function togli(l,t){var c=[];l.forEach(function(p){var a=p.split('/'),v=(A[a[0]]||{})[a[1]];if(v!==undefined){c.push([p,JSON.parse(JSON.stringify(v))]);scrivi(p,null)}});if(!c.length)return;avviso(t,true);tolti=c}
 
 /* ---------- dito sul foglio ---------- */
 var pen=0;
