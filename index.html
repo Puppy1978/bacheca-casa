@@ -147,7 +147,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=11,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=12,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -209,9 +209,15 @@ function spesa(){return lista(A.spesa).sort(function(a,b){return (a.fatto?1:0)-(
 function pasto(g,k){return ((A.menu||{})[g]||{})[k]||null}
 function settimana(){var h='',i,g;for(i=0;i<7;i++){g=giorno(piu(i));h+='<div class="gio"><b>'+esc(bella(g))+'</b><div>'+['p','c'].map(function(k){var x=pasto(g,k);return '<button data-a="pasto" data-g="'+g+'" data-k="'+k+'"><small>'+(k==='p'?'Pranzo':'Cena')+'</small>'+(x?esc(x.n):'Da decidere')+'</button>'}).join('')+'</div></div>'}return h}
 /* ---------- ultim'ora: i titoli arrivano nel database privato, qui se ne mostra uno alla volta ---------- */
-var nwi=0;function titoli(){var n=A.notizie,l;if(!leggi('news',true)||!n||!n.l||Date.now()-n.t>432e5)return [];l=lista(n.l);return l.filter(function(x){return x.t}).sort(function(a,b){return b.o-a.o}).slice(0,12)}
+var nwi=0;function titoli(){var r=[],v={};if(!leggi('news',true))return r;[A.notizie,A.notizie2].forEach(function(n){if(!n||!n.l||Date.now()-n.t>432e5)return;lista(n.l).forEach(function(x){if(x.t&&!v[x.t]){v[x.t]=1;x.f=n.f||'ANSA';r.push(x)}})});return r.sort(function(a,b){return b.o-a.o}).slice(0,14)}
+/* Il Sole 24 Ore consente la lettura del suo RSS da questa pagina (CORS): lo legge il primo apparecchio che ci riesce e lo lascia agli altri nel database privato */
+var SOLE='https://www.ilsole24ore.com/rss/italia.xml',solo=0;
+function sole(){var n=A.notizie2;if(DEMO||!token||!leggi('news',true)||Date.now()<solo||(n&&Date.now()-n.t<28e4))return;solo=Date.now()+6e4;var q=new XMLHttpRequest();q.open('GET',SOLE);q.timeout=15000;q.onerror=q.ontimeout=function(){solo=Date.now()+9e5};q.onload=function(){var d,e,l=[],i,t,u,o,g=function(k){var a=e[i].getElementsByTagName(k)[0];return a?a.textContent.trim():''};if(q.status!==200){solo=Date.now()+9e5;return}
+ d=new DOMParser().parseFromString(q.responseText,'text/xml');e=d.getElementsByTagName('item');for(i=0;i<e.length&&l.length<12;i++){t=g('title').replace(/\s+/g,' ');u=g('link');o=Date.parse(g('pubDate'));if(t&&o)l.push({t:t.slice(0,200),u:/^https:\/\/([a-z0-9-]+\.)*ilsole24ore\.com\//.test(u)?u:'',o:Math.min(o,Date.now())})}
+ if(l.length)scrivi('notizie2',{t:Date.now(),f:'Il Sole 24 Ore',l:l});else solo=Date.now()+9e5};q.send()}
+setInterval(sole,30000);setTimeout(sole,9000+Math.random()*6000);
 function news(){var l=titoli(),b=$('#snews'),e=$('#nw'),x,r=3;b.hidden=!l.length;if(!l.length)return;if(innerWidth>=900){r=Math.floor((b.clientHeight-12-36)/20);if(r<2){b.hidden=true;return}r=Math.min(5,r)}
- if(news.o!==l[0].o){news.o=l[0].o;nwi=0}x=l[nwi%l.length];if(se('#nw','<small>Ultim\'ora '+esc(A.notizie.f||'ANSA')+', '+hm(new Date(x.o))+'</small><span>'+esc(x.t)+'</span>')||news.r!==r){news.r=r;x=e.lastChild.style;x.webkitLineClamp=r;x.maxHeight=r*20+'px'}}
+ if(news.o!==l[0].o){news.o=l[0].o;nwi=0}x=l[nwi%l.length];if(se('#nw','<small>'+esc(x.f)+', '+quando(x.o)+'</small><span>'+esc(x.t)+'</span>')||news.r!==r){news.r=r;x=e.lastChild.style;x.webkitLineClamp=r;x.maxHeight=r*20+'px'}}
 setInterval(function(){nwi++;news()},12000);
 function piatti(){return lista(A.piatti).sort(function(a,b){return b.t-a.t})}
 function impegni(){var o=giorno(piu(0));return lista(A.impegni).filter(function(i){return i.data>=o}).sort(function(a,b){return (a.data+a.ora)<(b.data+b.ora)?-1:1})}
@@ -260,7 +266,7 @@ function nuovoFoglio(){sc={per:'',da:per(io)?io:(lista(A.persone)[0]||{}).id||''
 var AZ={
 chiudi:chiudi,
 altri:avanti,
-notizie:function(){apri('Ultim\'ora',titoli().map(function(x){var t='<span>'+esc(x.t)+'<small>'+quando(x.o)+'</small></span>';return !VECCHIO&&/^https:\/\/www\.ansa\.it\//.test(x.u||'')?'<a class="riga" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="'+esc(x.u)+'">'+t+'</a>':'<div class="riga">'+t+'</div>'}).join('')+'<p style="margin-top:14px"><small>Fonte: '+esc(A.notizie.f||'ANSA')+'</small></p>')},
+notizie:function(){apri('Ultim\'ora',titoli().map(function(x){var t='<span>'+esc(x.t)+'<small>'+esc(x.f)+', '+quando(x.o)+'</small></span>';return !VECCHIO&&/^https:\/\/([a-z0-9-]+\.)*(ansa\.it|ilsole24ore\.com)\//.test(x.u||'')?'<a class="riga" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="'+esc(x.u)+'">'+t+'</a>':'<div class="riga">'+t+'</div>'}).join(''))},
 nsn:function(){salva('news',!leggi('news',true));disegnaTutto();AZ.regola()},
 menuS:function(){apri('Cosa si mangia','<div id="sett">'+settimana()+'</div>')},
 pasto:function(b){var g=b.getAttribute('data-g'),k=b.getAttribute('data-k'),x=pasto(g,k)||{},l=piatti().slice(0,10);
