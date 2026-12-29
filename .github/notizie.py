@@ -43,3 +43,16 @@ if __name__ == '__main__':
     except urllib.error.HTTPError as e:
         sys.exit('Firebase ha risposto %s: controlla email e password nei secret' % e.code)
     print('Bacheca aggiornata')
+    # Diagnosi: solo orari, mai titoli (il registro e' pubblico)
+    from email.utils import formatdate
+    n2 = json.loads(chiama(DB + '/casa/notizie2.json?auth=' + urllib.parse.quote(tk)))
+    print('Sole nel database:', n2 and (formatdate(n2['t'] / 1000), 'titolo piu\' recente', formatdate(max(x['o'] for x in n2['l']) / 1000)))
+    print('ANSA titolo piu\' recente:', formatdate(l[0]['o'] / 1000))
+    for f in ('italia', 'homepage', 'primapagina', 'mondo'):
+        try:
+            r = urllib.request.Request('https://www.ilsole24ore.com/rss/%s.xml' % f, headers={'User-Agent': 'BachecaDiCasa/1.0 (lettore RSS personale)', 'Origin': 'https://puppy1978.github.io'})
+            with urllib.request.urlopen(r, timeout=20) as x:
+                d = sorted((parsedate_to_datetime(i.findtext('pubDate')) for i in ET.fromstring(x.read()).iter('item') if i.findtext('pubDate')), reverse=True)
+                print(f, x.status, 'CORS', x.headers.get('Access-Control-Allow-Origin'), 'cache', x.headers.get('Cache-Control'), len(d), [str(a) for a in d[:4]])
+        except Exception as e:
+            print(f, 'errore', type(e).__name__, getattr(e, 'code', ''))
