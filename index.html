@@ -147,7 +147,7 @@ function tinta(t){var v={},n=document.createElement('style'),o=document.getEleme
 /* Bacheca di casa. JavaScript "vecchio stile" (ES5) apposta: deve girare anche su Safari 9 dell'iPad 2. Niente let, const, frecce, fetch, moduli o grid. */
 (function(){
 'use strict';
-var VER=14,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
+var VER=15,CFG=window.BACHECA||{},DEMO=!(CFG.apiKey&&CFG.databaseURL),URLDB=(CFG.databaseURL||'').replace(/\/$/,'');
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leggi(k,d){try{var v=localStorage.getItem('bac_'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -219,6 +219,8 @@ setInterval(sole,30000);setTimeout(sole,9000+Math.random()*6000);
 function news(){var l=titoli(),b=$('#snews'),e=$('#nw'),x,r=3;b.hidden=!l.length;if(!l.length)return;if(innerWidth>=900){var c=$('#schi'),d=$('#smenu'),q;r=Math.floor((c.getBoundingClientRect().top-d.getBoundingClientRect().bottom-48)/20);/* se a sinistra non ci stanno, vanno in fondo alla bacheca */q=r<2?$('#mid'):$('#sx');if(b.parentNode!==q){if(r<2)q.appendChild(b);else q.insertBefore(b,c)}$('#altri').style.bottom=r<2?'104px':'';r=r<2?2:Math.min(5,r)}else if(b.parentNode!==$('#sx'))$('#sx').insertBefore(b,$('#schi'));
  if(news.o!==l[0].o){news.o=l[0].o;nwi=0}x=l[nwi%l.length];if(se('#nw','<small>'+esc(x.f)+', '+quando(x.o)+'</small><span>'+esc(x.t)+'</span>')||news.r!==r){news.r=r;x=e.lastChild.style;x.webkitLineClamp=r;x.maxHeight=r*20+'px'}}
 setInterval(function(){nwi++;news()},12000);
+/* tablet a muro aperto dall'icona: al primo tocco va a schermo intero (Android; dove non si puo' non succede niente) */
+document.addEventListener('click',function(){var h=document.documentElement,f=h.requestFullscreen||h.webkitRequestFullscreen,p;if(VECCHIO||io!=='muro'||!f||innerWidth<900||document.fullscreenElement||document.webkitFullscreenElement||!window.matchMedia||!matchMedia('(display-mode: standalone)').matches)return;try{p=f.call(h,{navigationUI:'hide'});if(p&&p['catch'])p['catch'](function(){})}catch(e){}});
 function piatti(){return lista(A.piatti).sort(function(a,b){return b.t-a.t})}
 function impegni(){var o=giorno(piu(0));return lista(A.impegni).filter(function(i){return i.data>=o}).sort(function(a,b){return (a.data+a.ora)<(b.data+b.ora)?-1:1})}
 function rigaI(i){return '<button class="riga" data-a="vediI" data-x="'+esc(i.id)+'">'+(av(i.chi)||'<span class="av" style="background:linear-gradient(135deg,#f2f4f9,#b9c3d6)">T</span>')+'<span>'+esc(i.cosa)+'<small>'+esc(bella(i.data)+(i.ora?' alle '+i.ora:''))+'</small></span></button>'}
