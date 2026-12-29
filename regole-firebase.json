@@ -1,0 +1,10 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "casa": {
+      ".read": "auth != null && auth.uid === 'METTI-QUI-UID-FAMIGLIA'",
+      ".write": "auth != null && auth.uid === 'METTI-QUI-UID-FAMIGLIA'"
+    }
+  }
+}
